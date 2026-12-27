@@ -56,10 +56,13 @@ It recomputes K-means, ARI, NMI, and pairwise stability, then writes results to 
 - `requirements.txt` — pinned analysis dependencies.
 - `.gitignore` — excludes local environments, editor files, and common secret files.
 - `CITATION.cff` — citation metadata.
+- `notebooks/ReasonLens_AI_Phase1.ipynb` — historical Phase 1 pilot/starter notebook.
+- `report/Research_Report_Text.md` — accessible text edition of the three-page technical report.
+- `research_data/annotations_completed.csv` — provisional AI-assisted labels for the 29 error cases.
 
-**Publication status:** this is the initial public source-code and documentation commit. The research-data exports, embedding archive, prediction/annotation tables, notebook, visualization, and PDF report have not yet been added. The analysis script requires those files under `research_data/` to run; until they are uploaded, the reproduction command above is not yet runnable from a fresh clone.
+**Publication status:** the source code, documentation, historical notebook, text report, and completed annotation table are public. The original PDF binary, predictions CSV, embedding archive, archived cluster assignments, annotation template, metrics JSON, PCA plot, and multi-seed result exports have not yet been uploaded. The analysis script requires the prediction table, embeddings, annotation table, and archived cluster assignments under `research_data/` to run; until those exports are added, the reproduction command is not yet runnable from a fresh clone.
 
-The original Phase 1 notebook is a historical starter, not the final notebook that generated the 100-question evaluation. The exact final inference notebook, exact model/dataset revisions, and generation-runtime package lockfile were not present in the supplied archive. Therefore, full inference reproducibility is not currently claimed.
+The original Phase 1 notebook is a historical starter, not the final notebook that generated the 100-question evaluation. Its pilot defaults (10 questions and a 256-token generation cap) differ from the later 100-question, 512-token experiment. The exact final inference notebook, exact model/dataset revisions, and generation-runtime package lockfile were not present in the supplied archive. Therefore, full inference reproducibility is not currently claimed.
 
 ## Limitations and next steps
 
