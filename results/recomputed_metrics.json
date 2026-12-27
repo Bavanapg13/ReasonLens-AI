@@ -1,0 +1,72 @@
+{
+  "status_counts": {
+    "format_failure": 47,
+    "numeric_error": 29,
+    "correct": 23,
+    "truncated": 1
+  },
+  "annotations": {
+    "interpretation": 15,
+    "operation": 7,
+    "omission": 5,
+    "unsupported": 2
+  },
+  "single_seed": {
+    "response_hidden": {
+      "silhouette_recomputed": 0.09658867865800858,
+      "silhouette_archived": 0.09658867865800858,
+      "ARI_archived": 0.08475150504287092,
+      "NMI_archived": 0.24995929128558614,
+      "archive_reproduction_ARI": 1.0
+    },
+    "prompt_control": {
+      "silhouette_recomputed": 0.0925038531422615,
+      "silhouette_archived": 0.0925038531422615,
+      "ARI_archived": 0.022650734652131615,
+      "NMI_archived": 0.11405732947965065,
+      "archive_reproduction_ARI": 1.0
+    },
+    "tfidf_text": {
+      "silhouette_recomputed": 0.01707406969092987,
+      "silhouette_archived": 0.01707406969092987,
+      "ARI_archived": 0.1827909513544399,
+      "NMI_archived": 0.25280050264281867,
+      "archive_reproduction_ARI": 1.0
+    }
+  },
+  "stability": {
+    "response_hidden": {
+      "mean_pairwise_ARI": 0.5333516677559269,
+      "sd_pairwise_ARI": 0.2159569388703958,
+      "pairs": 45
+    },
+    "prompt_control": {
+      "mean_pairwise_ARI": 0.4809944281805528,
+      "sd_pairwise_ARI": 0.2581164508393076,
+      "pairs": 45
+    },
+    "tfidf_text": {
+      "mean_pairwise_ARI": 0.3180586337928916,
+      "sd_pairwise_ARI": 0.1896789272584564,
+      "pairs": 45
+    }
+  },
+  "versions": {
+    "python": "3.13.5",
+    "numpy": "2.3.5",
+    "scikit_learn": "1.8.0"
+  },
+  "seeds": [
+    42,
+    10,
+    20,
+    30,
+    50,
+    60,
+    70,
+    80,
+    90,
+    100
+  ],
+  "annotation_provenance": "AI-assisted, pending independent human review"
+}
