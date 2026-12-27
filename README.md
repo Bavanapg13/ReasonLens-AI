@@ -1,0 +1,191 @@
+# ReasonLens AI
+
+**An exploratory study of representation spaces for analysing mathematical reasoning failures in a small language model.**
+
+[![Python](https://img.shields.io/badge/Python-3.13%2B-blue)](https://www.python.org/) [![Status](https://img.shields.io/badge/Research-exploratory-orange)](#scope-and-limitations) [![Reproducibility](https://img.shields.io/badge/Analysis-offline%20reproducible-brightgreen)](#reproduce-the-analysis)
+
+**Author:** Bavana P G · B.Tech Information Technology, Sri Sairam Engineering College  
+**Project period:** December 2026  
+**Research status:** Independent exploratory project; not peer-reviewed and not affiliated with NUS or the GSM8K authors.
+
+---
+
+## At a glance
+
+ReasonLens AI investigates whether hidden-state representations of a language model's generated answers contain useful structure for grouping mathematical reasoning failures. It compares three feature spaces on a small, fixed subset of GSM8K model outputs:
+
+1. **Response hidden states** — mean-pooled final-layer token representations from the generated response.
+2. **Prompt control** — mean-pooled prompt representations, used as a control for input-side information.
+3. **TF–IDF baseline** — unigram/bigram features from generated response text.
+
+K-means clustering is evaluated against provisional error-category annotations using adjusted Rand index (ARI) and normalized mutual information (NMI). Cluster stability across random initializations is also measured.
+
+> **Main observation:** response hidden states had the strongest mean NMI across the ten reported seeds and the highest pairwise clustering stability in this experiment. The absolute silhouette scores were low, the sample was small, and the labels are AI-assisted and not independently validated. These results are preliminary signals—not evidence that the representations reliably identify reasoning mechanisms.
+
+## Research questions
+
+- Do generated-response hidden states organize a small set of numerical reasoning failures into clusters that align with visible error categories?
+- How does this compare with a prompt-representation control and a simple lexical TF–IDF baseline?
+- How sensitive are the discovered clusters to K-means initialization?
+
+## Experimental design
+
+| Component | Configuration |
+|---|---|
+| Language model | `Qwen/Qwen2.5-0.5B-Instruct` |
+| Benchmark | GSM8K, `main` / `test` split |
+| Evaluation subset | 100 questions after a 10-question prompt/parser development pilot |
+| Generation | Greedy decoding; 512-token generation cap; concise mathematical-solving prompt |
+| Outcome parsing | Conservative final-answer parser; not semantic grading |
+| Error subset | 29 parseable numerical-error responses |
+| Response features | Mean final-layer response-token hidden states; 896 dimensions; special tokens excluded |
+| Prompt control | Mean prompt-token hidden states |
+| Text baseline | TF–IDF, unigrams and bigrams, up to 2,000 features |
+| Clustering | K-means, 3 clusters, 10 initializations per seed, 10 random seeds |
+| Evaluation | Silhouette, ARI, NMI, and pairwise ARI across seed-specific clusterings |
+
+The 100-question evaluation is distinct from the initial 10-question prompt/parser development pilot. The parser's categories describe observable output format and final-answer correctness; they do not establish whether an intermediate reasoning step is logically valid.
+
+## Results
+
+### Outcome distribution
+
+| Parsed outcome | Count | Share |
+|---|---:|---:|
+| Correct final answer | 23 | 23% |
+| Parseable numerical error | 29 | 29% |
+| Format / parsing failure | 47 | 47% |
+| Truncated response | 1 | 1% |
+| **Total** | **100** | **100%** |
+
+Strict parser-based accuracy was **23/100 (23%)**. Among the 52 responses successfully parsed as either correct or numerical error, accuracy was **23/52 (44.23%)**. The 47 format failures are not counted as mathematical errors; they remain a separate outcome category.
+
+### Representation comparison
+
+| Representation | Silhouette (seed 42) | ARI (seed 42) | NMI (seed 42) | Mean ARI ± SD | Mean NMI ± SD | Pairwise stability (mean ARI) |
+|---|---:|---:|---:|---:|---:|---:|
+| Response hidden states | 0.0966 | 0.0848 | 0.2500 | 0.1096 ± 0.0276 | **0.2606 ± 0.0141** | **0.5334** |
+| Prompt control | 0.0925 | 0.0227 | 0.1141 | 0.0104 ± 0.0727 | 0.1123 ± 0.0429 | 0.4810 |
+| TF–IDF text | 0.0171 | **0.1828** | **0.2528** | 0.0909 ± 0.0685 | 0.2210 ± 0.0635 | 0.3181 |
+
+**Interpretation.** TF–IDF had the strongest seed-42 agreement with the provisional categories (ARI and NMI). Across the ten reported seeds, response hidden states had the highest mean NMI and pairwise stability. The low silhouette values for all three representations indicate weak geometric separation. The results are therefore mixed and should not be summarized as hidden states universally outperforming text features.
+
+The stability statistic is the mean pairwise adjusted Rand index among the 45 pairs of clusterings generated by the ten seeds for each representation. It measures agreement between different initializations on the same 29 examples; it is not stability across new datasets or independent samples.
+
+### Visual inspection
+
+![PCA visualization of the exported latent-space analysis](research_data/latent_space_analysis.png)
+
+The figure is exploratory. PCA is used for visualization only; the reported clustering metrics are computed in the original feature spaces.
+
+## Method overview
+
+```text
+GSM8K test questions
+        |
+        v
+Qwen2.5-0.5B-Instruct generation
+        |
+        v
+Final-answer parsing -------------> 100 response outcomes
+        |
+        v
+29 parseable numerical-error examples
+        |
+        +-- Response hidden-state vectors
+        +-- Prompt hidden-state control
+        +-- TF-IDF response-text baseline
+                    |
+                    v
+             K-means (k = 3)
+                    |
+                    v
+   ARI / NMI vs. provisional annotations
+   Pairwise ARI across random initializations
+```
+
+The error-category annotations are AI-assisted preliminary labels, created to support exploratory comparison. They are not human-validated ground truth. The annotation template and completed annotation file are included so that reviewers can inspect the category definitions and audit the labels.
+
+## Repository contents
+
+```text
+ReasonLens-AI/
+|-- README.md
+|-- CITATION.cff
+|-- .gitignore
+|-- requirements.txt
+|-- analyze.py
+|-- notebooks/
+|   `-- ReasonLens_AI_Phase1.ipynb
+|-- report/
+|   `-- ReasonLens_AI_Research_Report.pdf
+|-- research_data/
+|   |-- predictions.csv
+|   |-- embeddings.npz
+|   |-- error_clusters.csv
+|   |-- annotations_completed.csv
+|   |-- annotation_template.csv
+|   |-- cluster_metrics.json
+|   `-- latent_space_analysis.png
+`-- results/
+    |-- multi_seed_results.csv
+    |-- multi_seed_summary.csv
+    `-- recomputed_metrics.json
+```
+
+`analyze.py` reproduces the offline clustering and evaluation from the exported artifacts. The notebook is the original Phase 1 pilot/starter notebook, included as historical context; it is **not** the final notebook that generated the 100-question evaluation. A fresh model inference run is therefore not fully reproducible from this repository alone.
+
+## Reproduce the analysis
+
+The analysis runs locally without downloading model weights or the GSM8K dataset. It uses the exported predictions, embeddings, and annotations.
+
+```bash
+git clone https://github.com/Bavanapg13/ReasonLens-AI.git
+cd ReasonLens-AI
+python -m venv .venv
+
+# macOS / Linux
+source .venv/bin/activate
+
+# Windows PowerShell
+# .venv\\Scripts\\Activate.ps1
+
+python -m pip install -r requirements.txt
+python analyze.py
+```
+
+The script writes refreshed metrics to `results/`. With the archived inputs, it reproduces the saved seed-42 cluster assignments exactly up to arbitrary cluster-label permutation (ARI = 1.0) for all three representations. The script also reports the runtime Python, NumPy, and scikit-learn versions.
+
+## Scope and limitations
+
+- **Small sample:** clustering uses only 29 parseable numerical-error examples from one 100-question subset and one small model.
+- **Parser sensitivity:** 47/100 outputs failed the conservative format parser. The parser may introduce selection effects; parser coverage and failure modes need a separate audit.
+- **Weak separation:** silhouette scores are close to zero. K-means partitions should not be interpreted as naturally distinct semantic classes.
+- **Provisional labels:** AI-assisted annotations have not been independently reviewed. Inter-annotator agreement has not been measured.
+- **Category/cluster mismatch:** four provisional error categories are compared with three clusters. The choice of three clusters is exploratory, not a validated optimum.
+- **Representation confounds:** pooled response vectors may encode topic, response length, style, or lexical content—not only reasoning errors.
+- **Limited reproducibility of inference:** the original final inference notebook, exact model/dataset revisions, and generation-runtime package lockfile were not included in the archive. The included script reproduces the offline analysis, not the original model-generation pipeline.
+- **No causal or generalization claim:** this study does not show that hidden states reveal causal reasoning processes or generalize to other models and benchmarks.
+
+## Next research steps
+
+1. Independently annotate the failure cases with a written rubric and report inter-annotator agreement.
+2. Audit parser failures and evaluate parser coverage on a separately reserved development set.
+3. Add more models and a larger, independently sampled evaluation set.
+4. Test alternative cluster counts and dimensionality-reduction choices as pre-specified sensitivity analyses.
+5. Compare pooled representations with step-level representations and error-localized features.
+6. Report uncertainty across independent samples, not only random initializations on the same examples.
+
+## Data, models, and references
+
+- Cobbe et al. (2021), [Training Verifiers to Solve Math Word Problems](https://arxiv.org/abs/2110.14168).
+- [GSM8K dataset card](https://huggingface.co/datasets/openai/gsm8k).
+- [Qwen2.5-0.5B-Instruct model card](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct).
+- [Hugging Face Transformers model outputs](https://huggingface.co/docs/transformers/en/main_classes/output).
+- [scikit-learn clustering performance evaluation](https://scikit-learn.org/stable/modules/clustering.html#clustering-performance-evaluation).
+
+The repository contains derived experimental outputs, not the original GSM8K question set or model weights. Refer to the upstream dataset and model cards for their respective terms and attribution requirements. No third-party model weights are redistributed here.
+
+## Contact
+
+For research discussion or questions about the experimental setup, please open a GitHub issue or contact the author through the profile linked on GitHub.
