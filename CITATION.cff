@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you refer to this exploratory project, please cite it as follows."
+title: "ReasonLens AI: Exploratory Analysis of Mathematical Reasoning Failures"
+authors:
+  - family-names: "P G"
+    given-names: "Bavana"
+date-released: "2026-12-27"
+version: "1.0.0"
+repository-code: "https://github.com/Bavanapg13/ReasonLens-AI"
+type: software
+abstract: >-
+  An exploratory comparison of response hidden-state representations, prompt
+  representations, and TF-IDF features for clustering mathematical reasoning
+  failures in a small Qwen2.5-0.5B-Instruct evaluation subset of GSM8K.
